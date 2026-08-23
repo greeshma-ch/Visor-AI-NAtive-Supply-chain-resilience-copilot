@@ -26,4 +26,5 @@ dist-ssr
 # Environment variables
 .env
 
+# migrated prompt history
 migrated_prompt_history/

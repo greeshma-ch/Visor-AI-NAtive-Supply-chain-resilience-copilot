@@ -58,9 +58,7 @@ const IntelligenceView: React.FC<IntelligenceViewProps> = ({
   const [weather, setWeather] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
-  const effectiveStatus = isSimulated
-    ? (brief?.suggestedStatus || brief?.riskScore?.level || RiskStatus.RISKY)
-    : (authoritativeRiskScore?.level || supplier.status || brief?.suggestedStatus || RiskStatus.STABLE);
+
   const [error, setError] = useState<string | null>(null);
   const [isImpactExpanded, setIsImpactExpanded] = useState(false);
   const [mitigationSuccess, setMitigationSuccess] = useState(false);
@@ -127,7 +125,7 @@ const IntelligenceView: React.FC<IntelligenceViewProps> = ({
       setLoading(false);
       setImpactLoading(false);
     }
-  }, [supplier.id, isSimulated]);
+  }, [supplier, isSimulated, relevantDisruptions, suppliers]);
 
   useEffect(() => {
     setBrief(null);
@@ -215,9 +213,16 @@ const IntelligenceView: React.FC<IntelligenceViewProps> = ({
                 <span className="text-[8px] font-black text-blue-500 uppercase tracking-widest mb-1">
                   {isSimulated ? 'Strategic Threat Level' : 'AI Assessment'}
                 </span>
-                <RiskBadge status={effectiveStatus} size="md" />
+                <RiskBadge
+                  status={
+                      isSimulated
+                      ? (brief?.riskScore?.level || supplier.status)
+                      : (authoritativeRiskScore?.level || supplier.status || brief?.suggestedStatus)
+                  }
+                  size="md"
+                />
               </motion.div>
-            )}
+      
           </AnimatePresence>
           <motion.button 
             whileHover={{ rotate: 180 }}
@@ -326,7 +331,14 @@ const IntelligenceView: React.FC<IntelligenceViewProps> = ({
               {!loading && (
                 <div className="flex items-center gap-2">
                   <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">Live Signal:</span>
-                  <RiskBadge status={effectiveStatus} size="sm" />
+                  <RiskBadge
+                    status={
+                      isSimulated
+                      ? (brief?.riskScore?.level || supplier.status)
+                      : (authoritativeRiskScore?.level || supplier.status || brief?.suggestedStatus)
+                    }
+                    size="sm"
+                  />
                 </div>
               )}
             </div>
